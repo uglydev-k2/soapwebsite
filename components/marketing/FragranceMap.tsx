@@ -10,6 +10,7 @@ import {
 } from "@/components/motion/ScrollReveal";
 import { EASE_OUT } from "@/lib/motion";
 import { FRAGRANCE_PROFILES } from "@/lib/content/fragrances";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
 
 function ScentCard({
   fragrance,
@@ -90,7 +91,7 @@ export default function FragranceMap() {
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <AnimatedSectionHeader
           eyebrow="Scent Profiles"
-          title="Find Your Signature Scent"
+          title={isHolidayThemeActive() ? HOLIDAY_COPY.fragranceTitle : "Find Your Signature Scent"}
           description="Each fragrance family is crafted to evoke a mood, a memory, a moment of pure botanical bliss."
         />
 

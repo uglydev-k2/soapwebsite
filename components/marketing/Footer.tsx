@@ -8,6 +8,7 @@ import {
   RETAIL_LOCATION,
   retailLocationGoogleMapsUrl,
 } from "@/lib/retail-location";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
 
 const shopLinks = [
   { label: "All Products", href: "/collections" },
@@ -90,8 +91,9 @@ export default function Footer() {
               <BrandLogo size="md" variant="light" />
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-cream/90">
-              Premium botanical bath products handcrafted with intention. Where
-              ritual meets luxury.
+              {isHolidayThemeActive()
+                ? HOLIDAY_COPY.footerBlurb
+                : "Premium botanical bath products handcrafted with intention. Where ritual meets luxury."}
             </p>
             <div className="mt-6 text-sm leading-relaxed text-cream/85">
               <p className="label-caps text-gold">Visit us</p>
@@ -198,8 +200,10 @@ export default function Footer() {
           <p className="text-xs text-cream/40">
             &copy; {year} MV Luscious Lather. All rights reserved.
           </p>
-          <p className="label-caps text-cream/40">
-            Handcrafted with botanical love
+          <p className="label-caps text-gold/80">
+            {isHolidayThemeActive()
+              ? HOLIDAY_COPY.footerSignoff
+              : "Handcrafted with botanical love"}
           </p>
         </div>
       </div>

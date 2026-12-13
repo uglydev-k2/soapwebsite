@@ -9,6 +9,7 @@ import { newsletterSchema } from "@/lib/validations";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
 
 type NewsletterForm = z.infer<typeof newsletterSchema>;
 
@@ -50,28 +51,29 @@ export default function Newsletter() {
     }
   };
 
+  const holiday = isHolidayThemeActive();
+
   return (
-    <section className="bg-terra py-20 lg:py-24">
+    <section className="bg-green-3 py-20 lg:py-24">
       <ScrollReveal className="mx-auto max-w-2xl px-6 text-center lg:px-8">
         <h2 className="font-serif text-4xl font-semibold text-cream lg:text-5xl">
-          Stay Beautifully Connected
+          {holiday ? HOLIDAY_COPY.newsletterTitle : "Stay Beautifully Connected"}
         </h2>
         <p className="mt-4 font-serif text-xl text-cream/90 sm:text-2xl">
-          Be First to Smell What&apos;s New
+          {holiday ? HOLIDAY_COPY.newsletterSubtitle : "Be First to Smell What's New"}
         </p>
         <ul className="mt-6 inline-block space-y-2 text-left text-sm text-cream/90 sm:text-base">
-          <li className="flex items-center gap-2">
-            <span className="text-cream/70" aria-hidden>
-              •
-            </span>
-            Discover New Scents First
-          </li>
-          <li className="flex items-center gap-2">
-            <span className="text-cream/70" aria-hidden>
-              •
-            </span>
-            Find Your Next Favorite
-          </li>
+          {(holiday
+            ? HOLIDAY_COPY.newsletterBullets
+            : ["Discover New Scents First", "Find Your Next Favorite"]
+          ).map((item) => (
+            <li key={item} className="flex items-center gap-2">
+              <span className="text-gold" aria-hidden>
+                •
+              </span>
+              {item}
+            </li>
+          ))}
         </ul>
 
         {submitted ? (

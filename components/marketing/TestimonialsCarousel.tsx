@@ -9,6 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 import { AnimatedSectionHeader } from "@/components/motion/ScrollReveal";
 import { EASE_OUT } from "@/lib/motion";
+import { isHolidayThemeActive } from "@/lib/holiday";
 
 const testimonials = [
   {
@@ -74,7 +75,10 @@ export default function TestimonialsCarousel() {
       className="relative overflow-hidden bg-white py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <AnimatedSectionHeader eyebrow="Kind Words" title="Loved by Ritualists" />
+        <AnimatedSectionHeader
+          eyebrow={isHolidayThemeActive() ? "From the Ritual Circle" : "Kind Words"}
+          title="Loved by Ritualists"
+        />
 
         <div className="relative mt-16">
           <div className="hidden gap-8 lg:grid lg:grid-cols-3">

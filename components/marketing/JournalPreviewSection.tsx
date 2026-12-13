@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { JOURNAL_POSTS } from "@/lib/content/journal";
 import { AnimatedSectionHeader, StaggerContainer, StaggerItem } from "@/components/motion/ScrollReveal";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
 
 export default function JournalPreviewSection() {
   const posts = JOURNAL_POSTS.slice(0, 3);
@@ -10,8 +11,8 @@ export default function JournalPreviewSection() {
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <AnimatedSectionHeader
           accent="lavender"
-          eyebrow="The Journal"
-          title="Rituals, Ingredients & Slow Living"
+          eyebrow={isHolidayThemeActive() ? HOLIDAY_COPY.journalEyebrow : "The Journal"}
+          title={isHolidayThemeActive() ? HOLIDAY_COPY.journalTitle : "Rituals, Ingredients & Slow Living"}
           description="Guides from our apothecary on building a bath routine that feels intentional."
         />
         <StaggerContainer className="mt-12 grid gap-6 lg:grid-cols-3" stagger={0.08}>

@@ -8,6 +8,7 @@ import {
   buildOrganizationJsonLd,
   buildRetailLocationJsonLd,
 } from "@/lib/seo";
+import { isHolidayThemeActive } from "@/lib/holiday";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -32,7 +33,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${jost.variable}${
+        isHolidayThemeActive() ? " theme-holiday" : ""
+      }`}
+    >
       <head>
         <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
         <link rel="apple-touch-icon" href="/apple-icon.png?v=2" />

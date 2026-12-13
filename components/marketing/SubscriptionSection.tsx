@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AnimatedSectionHeader, StaggerContainer, StaggerItem } from "@/components/motion/ScrollReveal";
 import { SUBSCRIPTION_CADENCES } from "@/lib/subscriptions";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
 
 const plans = SUBSCRIPTION_CADENCES.map((cadence) => ({
   title:
@@ -21,7 +22,7 @@ export default function SubscriptionSection() {
         <AnimatedSectionHeader
           accent="lavender"
           eyebrow="Save with Subscriptions"
-          title="Build Your Ritual, Automatically"
+          title={isHolidayThemeActive() ? HOLIDAY_COPY.subscriptionTitle : "Build Your Ritual, Automatically"}
           description="Choose a cadence that fits your lifestyle — 10% off every subscription box at checkout."
         />
         <StaggerContainer className="mt-12 grid gap-4 lg:grid-cols-3">

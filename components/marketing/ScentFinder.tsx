@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatedSectionHeader } from "@/components/motion/ScrollReveal";
 import { SCENT_FINDER_OPTIONS } from "@/lib/content/site-content";
 import { cn } from "@/lib/utils";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
 
 export default function ScentFinder() {
   const [mood, setMood] = useState<string | null>(null);
@@ -32,8 +33,8 @@ export default function ScentFinder() {
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 [&_button]:text-inherit">
         <AnimatedSectionHeader
           theme="dark"
-          eyebrow="Scent Finder"
-          title="Find Your Signature Ritual"
+          eyebrow={isHolidayThemeActive() ? HOLIDAY_COPY.scentFinderEyebrow : "Scent Finder"}
+          title={isHolidayThemeActive() ? HOLIDAY_COPY.scentFinderTitle : "Find Your Signature Ritual"}
           description="Answer two quick questions and we'll point you to the right collection."
         />
 

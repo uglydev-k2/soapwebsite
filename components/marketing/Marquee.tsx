@@ -1,8 +1,9 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
 
-const items = [
+const defaultItems = [
   "Paraben-Free",
   "Sulfate-Free",
   "Cruelty-Free",
@@ -14,6 +15,7 @@ const items = [
 ];
 
 function MarqueeTrack({ ariaHidden = false }: { ariaHidden?: boolean }) {
+  const items = isHolidayThemeActive() ? [...HOLIDAY_COPY.values] : defaultItems;
   return (
     <div
       className={cn(

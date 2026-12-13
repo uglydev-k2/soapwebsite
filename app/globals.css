@@ -3,15 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --cream: #f7f3ed;
-  --cream-2: #efe9df;
-  --white: #fffef9;
-  --green: #1f342c;
-  --green-2: #2f4a3f;
-  --green-3: #1a2e26;
-  --terra: #963f1a;
-  --terra-2: #7a3316;
-  --gold: #a88a4a;
+  --cream-rgb: 247 243 237;
+  --cream-2-rgb: 239 233 223;
+  --white-rgb: 255 254 249;
+  --green-rgb: 31 52 44;
+  --green-2-rgb: 47 74 63;
+  --green-3-rgb: 26 46 38;
+  --terra-rgb: 150 63 26;
+  --terra-2-rgb: 122 51 22;
+  --gold-rgb: 168 138 74;
+  --cream: rgb(var(--cream-rgb));
+  --cream-2: rgb(var(--cream-2-rgb));
+  --white: rgb(var(--white-rgb));
+  --green: rgb(var(--green-rgb));
+  --green-2: rgb(var(--green-2-rgb));
+  --green-3: rgb(var(--green-3-rgb));
+  --terra: rgb(var(--terra-rgb));
+  --terra-2: rgb(var(--terra-2-rgb));
+  --gold: rgb(var(--gold-rgb));
   --lavender: #7d6b9a;
   --lavender-2: #ebe4f3;
   --lavender-3: #5c4d78;
@@ -23,6 +32,24 @@
   --marketing-promo-h: 0px;
   --marketing-nav-h: 4rem;
   --marketing-header-gap: 0.75rem;
+}
+
+/* Luxury botanical Christmas — evergreen, ivory, champagne, cranberry */
+.theme-holiday {
+  --cream-rgb: 247 243 234;
+  --cream-2-rgb: 236 228 214;
+  --white-rgb: 255 252 246;
+  --green-rgb: 23 59 50;
+  --green-2-rgb: 19 48 41;
+  --green-3-rgb: 16 42 37;
+  --terra-rgb: 142 52 59;
+  --terra-2-rgb: 110 38 44;
+  --gold-rgb: 198 166 107;
+  --lavender: #6b4e5a;
+  --lavender-2: #f0e6dc;
+  --lavender-3: #5a3d48;
+  --lavender-light: #f6eee4;
+  --text: #242824;
 }
 
 * {
@@ -326,10 +353,135 @@ html {
   }
 }
 
+.theme-holiday .lavender-wash {
+  background: linear-gradient(
+    180deg,
+    #f3ebe0 0%,
+    #ece3d4 55%,
+    var(--cream) 100%
+  );
+}
+
+.theme-holiday .ritual-rings {
+  background-image: radial-gradient(
+      circle at 18% 75%,
+      rgba(139, 46, 46, 0.09) 0%,
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 82% 22%,
+      rgba(196, 163, 90, 0.14) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(245, 239, 230, 0.5) 0%,
+      transparent 65%
+    );
+}
+
+.theme-holiday .card-border {
+  border-color: rgba(139, 46, 46, 0.14);
+}
+
+.holiday-vignette {
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(196, 163, 90, 0.07) 0%,
+    transparent 42%
+  );
+}
+
+.holiday-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fffef9 0%, rgba(255, 254, 249, 0.2) 70%);
+  box-shadow: 0 0 6px rgba(255, 252, 246, 0.45);
+  animation-name: holiday-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes holiday-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0);
+  }
+  100% {
+    transform: translate3d(18px, 108vh, 0);
+  }
+}
+
+.theme-holiday header {
+  box-shadow: inset 0 -1px 0 rgba(198, 166, 107, 0.55);
+}
+
+.holiday-lights {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.holiday-lights span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #fff6df;
+  box-shadow: 0 0 8px 2px rgba(198, 166, 107, 0.8);
+  animation: holiday-twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes holiday-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.holiday-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 999px;
+  background: #fff8ea;
+  box-shadow: 0 0 6px rgba(198, 166, 107, 0.9);
+  animation: holiday-spark-fade 650ms ease-out forwards;
+}
+
+@keyframes holiday-spark-fade {
+  to {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (max-width: 640px) {
+  .holiday-snowflake:nth-child(n + 9) {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-gentle,
   .animate-orb-drift,
   .animate-marquee {
     animation: none !important;
+  }
+
+  .holiday-snowflake,
+  .holiday-spark {
+    animation: none !important;
+    display: none;
+  }
+
+  .holiday-lights span {
+    animation: none;
   }
 }

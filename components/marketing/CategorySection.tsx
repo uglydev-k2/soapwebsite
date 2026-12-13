@@ -7,6 +7,7 @@ import {
   StaggerItem,
 } from "@/components/motion/ScrollReveal";
 import { VISIBLE_SHOP_CATEGORY_MENU } from "@/lib/categories";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
 
 export default function CategorySection() {
   return (
@@ -17,9 +18,13 @@ export default function CategorySection() {
       <AmbientOrbs />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <AnimatedSectionHeader
-          eyebrow="New Categories"
-          title="Shop by Collection"
-          description="Browse our lineup — from everyday bar soaps to gift-ready sets."
+          eyebrow={isHolidayThemeActive() ? HOLIDAY_COPY.categoryEyebrow : "New Categories"}
+          title={isHolidayThemeActive() ? HOLIDAY_COPY.categoryTitle : "Shop by Collection"}
+          description={
+            isHolidayThemeActive()
+              ? HOLIDAY_COPY.categoryDescription
+              : "Browse our lineup — from everyday bar soaps to gift-ready sets."
+          }
           align="left"
           className="max-w-xl"
         />

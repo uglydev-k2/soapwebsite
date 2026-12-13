@@ -10,19 +10,19 @@ const config: Config = {
     extend: {
       colors: {
         /* rgb + alpha so text-cream/80 etc. work on dark backgrounds */
-        cream: "rgb(247 243 237 / <alpha-value>)",
-        "cream-2": "rgb(239 233 223 / <alpha-value>)",
-        white: "rgb(255 254 249 / <alpha-value>)",
+        cream: "rgb(var(--cream-rgb) / <alpha-value>)",
+        "cream-2": "rgb(var(--cream-2-rgb) / <alpha-value>)",
+        white: "rgb(var(--white-rgb) / <alpha-value>)",
         green: {
-          DEFAULT: "rgb(31 52 44 / <alpha-value>)",
-          2: "rgb(47 74 63 / <alpha-value>)",
-          3: "rgb(26 46 38 / <alpha-value>)",
+          DEFAULT: "rgb(var(--green-rgb) / <alpha-value>)",
+          2: "rgb(var(--green-2-rgb) / <alpha-value>)",
+          3: "rgb(var(--green-3-rgb) / <alpha-value>)",
         },
         terra: {
-          DEFAULT: "var(--terra)",
-          2: "var(--terra-2)",
+          DEFAULT: "rgb(var(--terra-rgb) / <alpha-value>)",
+          2: "rgb(var(--terra-2-rgb) / <alpha-value>)",
         },
-        gold: "rgb(201 169 110 / <alpha-value>)",
+        gold: "rgb(var(--gold-rgb) / <alpha-value>)",
         lavender: {
           DEFAULT: "var(--lavender)",
           2: "var(--lavender-2)",

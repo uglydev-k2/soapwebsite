@@ -13,9 +13,11 @@ import SubscriptionSection from "@/components/marketing/SubscriptionSection";
 import FragranceMap from "@/components/marketing/FragranceMap";
 import TestimonialsCarousel from "@/components/marketing/TestimonialsCarousel";
 import Newsletter from "@/components/marketing/Newsletter";
+import { HolidayGifting } from "@/components/marketing/HolidayGifting";
 import { getProductsBySlugs } from "@/lib/products";
 import { brandTitle } from "@/lib/brand";
 import { buildPageMetadata, DEFAULT_SITE_DESCRIPTION } from "@/lib/seo";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
 
 export const metadata = buildPageMetadata("/", {
   title: brandTitle(),
@@ -23,6 +25,7 @@ export const metadata = buildPageMetadata("/", {
 });
 
 export default async function HomePage() {
+  const holiday = isHolidayThemeActive();
   const ritualProducts = await getProductsBySlugs([
     "lavender-sage",
     "spearmint-eucalyptus",
@@ -34,14 +37,19 @@ export default async function HomePage() {
     <>
       <Hero />
       <Marquee />
+      <HolidayGifting />
       <QuickStatsBar />
       <ValuesSection />
       <CategorySection />
       <ProductGrid
         products={ritualProducts}
-        title="Luxury Bath Rituals Start Here"
-        subtitle="Indulge in Luxury"
-        description="Experience the Collection. Experience the Luxury."
+        title={holiday ? HOLIDAY_COPY.homepageTitle : "Luxury Bath Rituals Start Here"}
+        subtitle={holiday ? HOLIDAY_COPY.homepageSubtitle : "Indulge in Luxury"}
+        description={
+          holiday
+            ? HOLIDAY_COPY.homepageDescription
+            : "Experience the Collection. Experience the Luxury."
+        }
         limit={4}
       />
       <TrustPressSection />

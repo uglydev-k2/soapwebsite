@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cartStore";
 import { EASE_OUT, fadeUp, staggerContainer } from "@/lib/motion";
 import { FREE_SAMPLE_PROMO, FREE_SHIPPING_PROMO } from "@/lib/shipping";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
 import { VISIBLE_SHOP_CATEGORY_MENU } from "@/lib/categories";
 import type { NavbarAuthUser } from "@/lib/navbar-auth";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -111,21 +112,19 @@ export default function Navbar({
           ease: EASE_OUT,
         }}
       >
-        <div className="group hidden overflow-hidden border-b border-green/10 bg-green-3 py-2 md:block">
+        <div className="group hidden overflow-hidden border-b border-gold/30 bg-green-3 py-2 md:block">
           <div className="flex w-max animate-marquee items-center">
-            {[
-              FREE_SHIPPING_PROMO,
-              FREE_SAMPLE_PROMO,
-              "Small-batch handcrafted formulas",
-              "Botanical bath & body rituals",
-            ]
-              .concat([
-                FREE_SHIPPING_PROMO,
-                FREE_SAMPLE_PROMO,
-                "Small-batch handcrafted formulas",
-                "Botanical bath & body rituals",
-              ])
-              .map((item, index) => (
+            {(() => {
+              const announcements = isHolidayThemeActive()
+                ? [...HOLIDAY_COPY.marquee]
+                : [
+                    FREE_SHIPPING_PROMO,
+                    FREE_SAMPLE_PROMO,
+                    "Small-batch handcrafted formulas",
+                    "Botanical bath & body rituals",
+                  ];
+              return [...announcements, ...announcements];
+            })().map((item, index) => (
                 <span
                   key={`${item}-${index}`}
                   className="label-caps flex items-center gap-6 px-8 text-cream/90"

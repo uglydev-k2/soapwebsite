@@ -9,6 +9,7 @@ import {
 } from "@/components/motion/ScrollReveal";
 import { ValuesCard } from "@/components/marketing/ValuesCard";
 import { ABOUT_ORIGIN, CRAFT_PROCESS } from "@/lib/content/about";
+import { isHolidayThemeActive } from "@/lib/holiday";
 
 const values = [
   {
@@ -108,7 +109,7 @@ export default function ValuesSection() {
       <AmbientOrbs />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <AnimatedSectionHeader
-          eyebrow="Our Story"
+          eyebrow={isHolidayThemeActive() ? "Crafted with Intention" : "Our Story"}
           title="Crafted with Intention"
           description="We make bath and body care the slow way — by hand, in small batches, with ingredients chosen for how they feel on skin and how they turn an ordinary routine into a ritual."
         />

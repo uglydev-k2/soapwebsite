@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FREE_SAMPLE_PROMO, FREE_SHIPPING_PROMO } from "@/lib/shipping";
+import { HOLIDAY_COPY, isHolidayThemeActive } from "@/lib/holiday";
+import { HolidayLights } from "@/components/marketing/HolidayAtmosphere";
 import {
   motion,
   useReducedMotion,
@@ -13,25 +15,35 @@ import { cn } from "@/lib/utils";
 
 const HERO_IMAGE = "/images/hero-soaps.jpg?v=2";
 
-const headlineWords = [
-  { text: "Where", accent: false },
-  { text: "Ritual", accent: false },
-  { text: "Meets", accent: false },
-  { text: "Luxury", accent: true },
-];
-
 export default function Hero() {
   const reduced = useReducedMotion();
+  const holiday = isHolidayThemeActive();
   const { scrollY } = useScroll();
   const panelY = useTransform(scrollY, [0, 500], [0, reduced ? 0 : 48]);
   const panelScale = useTransform(scrollY, [0, 500], [1, reduced ? 1 : 1.03]);
+  const headlineWords = holiday
+    ? HOLIDAY_COPY.headline
+    : [
+        { text: "Where", accent: false },
+        { text: "Ritual", accent: false },
+        { text: "Meets", accent: false },
+        { text: "Luxury", accent: true },
+      ];
 
   return (
-    <section className="marketing-header-offset relative overflow-hidden">
+    <section
+      className={cn(
+        "marketing-header-offset relative overflow-hidden",
+        holiday && "bg-green-3 text-cream"
+      )}
+    >
+      {holiday && <HolidayLights className="absolute inset-x-6 top-4 z-10 sm:inset-x-10" />}
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:gap-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8 lg:py-28">
         <div className="flex flex-col gap-8">
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-            <span className="label-caps text-terra">Premium Botanical Bath</span>
+            <span className={cn("label-caps", holiday ? "text-gold" : "text-terra")}>
+              {holiday ? HOLIDAY_COPY.eyebrow : "Premium Botanical Bath"}
+            </span>
             <span className="hidden h-px max-w-16 flex-1 bg-gold sm:block" aria-hidden />
           </div>
 
@@ -44,7 +56,10 @@ export default function Hero() {
             </span>
           </div>
 
-          <h1 className="font-serif text-[2.35rem] font-semibold leading-[1.1] text-green sm:text-5xl lg:text-6xl xl:text-7xl">
+          <h1 className={cn(
+            "font-serif text-[2.35rem] font-semibold leading-[1.1] sm:text-5xl lg:text-6xl xl:text-7xl",
+            holiday ? "text-cream" : "text-green"
+          )}>
             {headlineWords.map((word) => (
               <span
                 key={word.text}
@@ -58,27 +73,32 @@ export default function Hero() {
             ))}
           </h1>
 
-          <p className="max-w-md text-base leading-relaxed text-text">
-            Handcrafted soaps and body care infused with botanical essences.
-            Transform your daily cleanse into a moment of calm, intention, and
-            indulgence.
+          <p className={cn("max-w-md text-base leading-relaxed", holiday ? "text-cream/90" : "text-text")}>
+            {holiday
+              ? HOLIDAY_COPY.heroBody
+              : "Handcrafted soaps and body care infused with botanical essences. Transform your daily cleanse into a moment of calm, intention, and indulgence."}
           </p>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <Link
-              href="/collections"
+              href={holiday ? HOLIDAY_COPY.primaryHref : "/collections"}
               className="cta-shimmer inline-flex min-h-[3rem] w-full items-center justify-center gap-2 bg-terra px-8 py-3.5 text-sm label-caps text-white transition-colors duration-250 hover:bg-terra-2 sm:w-auto"
               style={{ borderRadius: 0 }}
             >
-              Explore Collection
+              {holiday ? HOLIDAY_COPY.primaryCta : "Explore Collection"}
               <ArrowRight size={16} />
             </Link>
             <Link
-              href="#ritual"
-              className="inline-flex min-h-[3rem] w-full items-center justify-center border border-green/30 bg-transparent px-8 py-3.5 text-sm label-caps text-green transition-colors duration-250 hover:border-green hover:bg-green/5 sm:w-auto"
+              href={holiday ? HOLIDAY_COPY.secondaryHref : "#ritual"}
+              className={cn(
+                "inline-flex min-h-[3rem] w-full items-center justify-center border px-8 py-3.5 text-sm label-caps transition-colors duration-250 sm:w-auto",
+                holiday
+                  ? "border-gold/50 text-cream hover:border-gold hover:bg-white/5"
+                  : "border-green/30 bg-transparent text-green hover:border-green hover:bg-green/5"
+              )}
               style={{ borderRadius: 0 }}
             >
-              Discover Our Ritual
+              {holiday ? HOLIDAY_COPY.secondaryCta : "Discover Our Ritual"}
             </Link>
           </div>
         </div>

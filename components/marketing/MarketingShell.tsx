@@ -13,10 +13,12 @@ import {
 import Navbar from "@/components/marketing/Navbar";
 import Footer from "@/components/marketing/Footer";
 import { PromoBanner } from "@/components/marketing/PromoBanner";
+import { HolidayAtmosphere } from "@/components/marketing/HolidayAtmosphere";
 import { MaintenanceOverlay, useMaintenanceDismissed } from "@/components/marketing/MaintenanceOverlay";
 import { SplashScreen } from "@/components/motion/SplashScreen";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { pageTransition } from "@/lib/motion";
+import { isHolidayThemeActive } from "@/lib/holiday";
 import type { NavbarAuthUser } from "@/lib/navbar-auth";
 import { shouldHideMobileShopCta } from "@/lib/mobile-chrome";
 
@@ -40,6 +42,7 @@ export function MarketingShell({
   const { dismissed, dismiss, ready } = useMaintenanceDismissed();
   const showMaintenance = maintenance && ready && !dismissed;
   const showStorefrontChrome = !maintenance || dismissed;
+  const holiday = isHolidayThemeActive();
 
   useEffect(() => {
     document.body.classList.toggle("mobile-cta-hidden", hideMobileCta);
@@ -47,15 +50,16 @@ export function MarketingShell({
   }, [hideMobileCta]);
 
   return (
-    <>
+    <div className={holiday ? "theme-holiday contents" : "contents"}>
       {showStorefrontChrome && <SplashScreen />}
+      <HolidayAtmosphere />
       <ScrollProgress />
       {showStorefrontChrome && <PromoBanner />}
       <Navbar initialUser={initialUser} />
       <AnimatePresence mode="wait">
         <motion.main
           key={pathname}
-          className="marketing-main-pad"
+          className="marketing-main-pad relative z-[1]"
           initial={false}
           animate={{ opacity: 1, y: 0 }}
           exit={reduced ? undefined : { opacity: 0, y: -8 }}
@@ -82,6 +86,6 @@ export function MarketingShell({
       {showMaintenance && maintenanceMessage ? (
         <MaintenanceOverlay message={maintenanceMessage} onClose={dismiss} />
       ) : null}
-    </>
+    </div>
   );
 }
