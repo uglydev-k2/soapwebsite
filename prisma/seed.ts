@@ -174,7 +174,15 @@ async function main() {
   await prisma.announcement.deleteMany();
   await prisma.storeSettings.deleteMany();
 
-  const hashedPassword = await bcrypt.hash("msvee-admin-2024", 12);
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
+  const moderatorPassword = process.env.SEED_MODERATOR_PASSWORD?.trim();
+  if (!adminPassword || !moderatorPassword) {
+    throw new Error(
+      "Set SEED_ADMIN_PASSWORD and SEED_MODERATOR_PASSWORD before seeding. Do not commit them."
+    );
+  }
+
+  const hashedPassword = await bcrypt.hash(adminPassword, 12);
   await prisma.adminUser.create({
     data: {
       email: "mvlusciouslather@gmail.com",
@@ -187,7 +195,7 @@ async function main() {
   await prisma.adminUser.create({
     data: {
       email: "moderator@mvlusciouslather.com",
-      password: await bcrypt.hash("mod-2024", 12),
+      password: await bcrypt.hash(moderatorPassword, 12),
       name: "Moderator",
       role: "MODERATOR",
     },

@@ -25,7 +25,8 @@ cp .env.example .env.local
 
 # Push schema & seed database
 npm run db:push
-npm run db:seed
+# Set one-off local passwords first. Do not commit them or reuse them in production.
+SEED_ADMIN_PASSWORD='...' SEED_MODERATOR_PASSWORD='...' npm run db:seed
 
 # Start dev server
 npm run dev
@@ -35,9 +36,7 @@ Open [http://localhost:3000](http://localhost:3000) for the marketing site.
 
 **Admin:** [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
 
-| Email | Password |
-|-------|----------|
-| `mvlusciouslather@gmail.com` | `msvee-admin-2024` |
+Create a local admin with `npm run admin:create`. Do not reuse a seed password on the live store.
 
 ## Project Structure
 
