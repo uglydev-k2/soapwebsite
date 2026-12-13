@@ -107,11 +107,13 @@ export async function sendEmail(params: {
     return { ok: false, error };
   }
 
-  const recipients = [...new Set(
-    (Array.isArray(params.to) ? params.to : [params.to])
-      .map((email) => email.trim())
-      .filter((email) => email.includes("@"))
-  )];
+  const recipients = Array.from(
+    new Set(
+      (Array.isArray(params.to) ? params.to : [params.to])
+        .map((email) => email.trim())
+        .filter((email) => email.includes("@"))
+    )
+  );
 
   if (recipients.length === 0) {
     return { ok: false, error: "No recipients" };
