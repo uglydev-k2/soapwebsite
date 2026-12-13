@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin, jsonResponse, errorResponse } from "@/lib/api-helpers";
 import { orderUpdateSchema } from "@/lib/validations";
 import { sendDeliveredEmail, sendTrackingEmail, sendReorderEmail } from "@/lib/resend";
+import { notifyAdminsOfOrderStatus } from "@/lib/order-notifications";
 import { logAdminAction } from "@/lib/audit";
 import { getClientIp } from "@/lib/rate-limit";
 import {
@@ -47,7 +48,7 @@ export async function PATCH(
 
   const existing = await prisma.order.findUnique({
     where: { id: params.id },
-    select: { notes: true },
+    select: { notes: true, status: true },
   });
 
   const updateData: { status?: typeof parsed.data.status; notes?: string } = {};
@@ -92,6 +93,21 @@ export async function PATCH(
         slug: item.product.slug,
         quantity: item.quantity,
       })),
+    });
+  }
+
+  if (
+    (parsed.data.status === "SHIPPED" || parsed.data.status === "DELIVERED") &&
+    parsed.data.status !== existing?.status
+  ) {
+    const customerName = `${order.customer.firstName ?? ""} ${order.customer.lastName ?? ""}`.trim();
+    await notifyAdminsOfOrderStatus({
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      status: parsed.data.status,
+      customerName,
+      customerEmail: order.customer.email,
+      trackingNumber: trackingInfo,
     });
   }
 
@@ -164,6 +180,14 @@ export async function POST(
       order.customer.email,
       buildShippingEmailPayload(order, { trackingInfo })
     );
+    await notifyAdminsOfOrderStatus({
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      status: "SHIPPED",
+      customerName: `${order.customer.firstName ?? ""} ${order.customer.lastName ?? ""}`.trim(),
+      customerEmail: order.customer.email,
+      trackingNumber: trackingInfo,
+    });
 
     await logAdminAction({
       adminId: session!.user!.id,
@@ -180,6 +204,13 @@ export async function POST(
   }
 
   await sendDeliveredEmail(buildDeliveredEmailPayload(order));
+  await notifyAdminsOfOrderStatus({
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    status: "DELIVERED",
+    customerName: `${order.customer.firstName ?? ""} ${order.customer.lastName ?? ""}`.trim(),
+    customerEmail: order.customer.email,
+  });
   await sendReorderEmail({
     email: order.customer.email,
     firstName: order.customer.firstName,

@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { isDatabaseConfigured } from "@/lib/env";
+import { BRAND_EMAIL, STORE_OWNER_EMAIL } from "@/lib/brand";
 import {
   sendAdminNewOrderAlert,
   sendAdminLowStockAlert,
+  sendAdminOrderStatusAlert,
 } from "@/lib/resend";
 import { sendPushToAllAdmins, type PushPayload } from "@/lib/push-notifications";
 
@@ -15,6 +17,14 @@ export type NewOrderNotificationInput = OrderConfirmationEmailPayload & {
   paymentProvider?: string;
 };
 
+function normalizeEmail(value: string | null | undefined): string | null {
+  const trimmed = value?.trim().toLowerCase();
+  if (!trimmed) return null;
+  const angled = trimmed.match(/<([^>]+)>/);
+  const email = (angled?.[1] ?? trimmed).trim();
+  return email.includes("@") ? email : null;
+}
+
 async function getNotificationSettings() {
   if (!isDatabaseConfigured()) return null;
   try {
@@ -24,12 +34,23 @@ async function getNotificationSettings() {
   }
 }
 
+/**
+ * Recipients for store-owner alerts (new orders, low stock).
+ * Always includes at least one address via brand/contact fallbacks.
+ */
 async function getAdminRecipientEmails(storeEmail: string): Promise<string[]> {
   const emails = new Set<string>();
-  if (storeEmail) emails.add(storeEmail.toLowerCase());
 
-  const contact = process.env.STORE_CONTACT_EMAIL?.trim();
-  if (contact) emails.add(contact.toLowerCase());
+  const add = (value: string | null | undefined) => {
+    const email = normalizeEmail(value);
+    if (email) emails.add(email);
+  };
+
+  add(storeEmail);
+  add(STORE_OWNER_EMAIL);
+  add(process.env.ORDER_NOTIFY_EMAIL);
+  add(process.env.STORE_CONTACT_EMAIL);
+  add(process.env.RESEND_FROM_EMAIL);
 
   if (isDatabaseConfigured()) {
     try {
@@ -38,11 +59,16 @@ async function getAdminRecipientEmails(storeEmail: string): Promise<string[]> {
         select: { email: true },
       });
       for (const admin of admins) {
-        emails.add(admin.email.toLowerCase());
+        add(admin.email);
       }
     } catch {
       /* ignore */
     }
+  }
+
+  // Never leave the inbox empty — fall back to the brand contact address.
+  if (emails.size === 0) {
+    add(BRAND_EMAIL);
   }
 
   return Array.from(emails);
@@ -65,12 +91,30 @@ export async function notifyAdminsOfNewOrder(
 
   await sendPushToAllAdmins(pushPayload);
 
-  if (settings?.notifyNewOrder === false) return;
+  if (settings?.notifyNewOrder === false) {
+    console.info(
+      "[msvee:new-order-alert] Skipped — notifyNewOrder is disabled in store settings"
+    );
+    return;
+  }
 
   const recipients = await getAdminRecipientEmails(settings?.email ?? "");
-  if (recipients.length === 0) return;
+  if (recipients.length === 0) {
+    console.error(
+      "[msvee:new-order-alert] No recipients configured for order",
+      input.orderNumber
+    );
+    return;
+  }
 
-  await sendAdminNewOrderAlert({
+  console.info(
+    "[msvee:new-order-alert] Emailing",
+    input.orderNumber,
+    "to",
+    recipients.join(", ")
+  );
+
+  const result = await sendAdminNewOrderAlert({
     recipients,
     orderNumber: input.orderNumber,
     firstName: input.firstName,
@@ -87,6 +131,14 @@ export async function notifyAdminsOfNewOrder(
     paymentProvider: input.paymentProvider,
     orderUrl: `${process.env.NEXTAUTH_URL ?? ""}${orderUrl}`,
   });
+
+  if (!result.ok) {
+    console.error(
+      "[msvee:new-order-alert] Failed to email admins for",
+      input.orderNumber,
+      result.error
+    );
+  }
 }
 
 export async function notifyAdminsOfLowStock(
@@ -109,5 +161,65 @@ export async function notifyAdminsOfLowStock(
   const recipients = await getAdminRecipientEmails(settings?.email ?? "");
   if (recipients.length === 0) return;
 
-  await sendAdminLowStockAlert({ recipients, products });
+  const result = await sendAdminLowStockAlert({ recipients, products });
+  if (!result.ok) {
+    console.error("[msvee:low-stock-alert] Failed to email admins:", result.error);
+  }
+}
+
+export async function notifyAdminsOfOrderStatus(input: {
+  orderId?: string;
+  orderNumber: string;
+  status: "SHIPPED" | "DELIVERED";
+  customerName?: string;
+  customerEmail?: string;
+  trackingNumber?: string;
+}): Promise<void> {
+  const settings = await getNotificationSettings();
+  if (settings?.notifyOrderShipped === false) {
+    console.info(
+      "[msvee:order-status-alert] Skipped — notifyOrderShipped is disabled in store settings"
+    );
+    return;
+  }
+
+  const recipients = await getAdminRecipientEmails(settings?.email ?? "");
+  if (recipients.length === 0) {
+    console.error(
+      "[msvee:order-status-alert] No recipients configured for",
+      input.orderNumber
+    );
+    return;
+  }
+
+  const orderPath = input.orderId
+    ? `/admin/orders/${input.orderId}`
+    : "/admin/orders";
+  const siteUrl = process.env.NEXTAUTH_URL?.replace(/\/$/, "") ?? "";
+
+  console.info(
+    "[msvee:order-status-alert] Emailing",
+    input.orderNumber,
+    input.status,
+    "to",
+    recipients.join(", ")
+  );
+
+  const result = await sendAdminOrderStatusAlert({
+    recipients,
+    orderNumber: input.orderNumber,
+    status: input.status,
+    customerName: input.customerName,
+    customerEmail: input.customerEmail,
+    trackingNumber: input.trackingNumber,
+    orderUrl: `${siteUrl}${orderPath}`,
+  });
+
+  if (!result.ok) {
+    console.error(
+      "[msvee:order-status-alert] Failed to email admins for",
+      input.orderNumber,
+      result.error
+    );
+  }
 }

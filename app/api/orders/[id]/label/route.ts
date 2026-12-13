@@ -12,6 +12,7 @@ import {
 } from "@/lib/ship-from";
 import { createShippingLabel, ShippoError } from "@/lib/shippo";
 import { sendTrackingEmail } from "@/lib/resend";
+import { notifyAdminsOfOrderStatus } from "@/lib/order-notifications";
 import { buildShippingEmailPayload } from "@/lib/shipping-email";
 
 async function loadOrder(orderId: string) {
@@ -150,6 +151,14 @@ export async function POST(
           trackingInfo: label.trackingNumber,
         })
       );
+      await notifyAdminsOfOrderStatus({
+        orderId: updated.id,
+        orderNumber: updated.orderNumber,
+        status: "SHIPPED",
+        customerName: `${updated.customer.firstName ?? ""} ${updated.customer.lastName ?? ""}`.trim(),
+        customerEmail: updated.customer.email,
+        trackingNumber: label.trackingNumber,
+      });
     }
 
     await logAdminAction({

@@ -209,6 +209,10 @@ export function SettingsForm({
             error={storeErrors.phone?.message}
           />
         </div>
+        <p className="text-xs leading-relaxed text-muted">
+          Contact email receives order alerts when the toggles below are on,
+          along with every active admin and mvlusciouslather@gmail.com.
+        </p>
         <div>
           <label className="label-caps mb-2 block text-muted">Address</label>
           <textarea
@@ -239,6 +243,11 @@ export function SettingsForm({
         </p>
         <fieldset className="space-y-3 border-t border-green/10 pt-4">
           <legend className="label-caps text-muted">Email Notifications</legend>
+          <p className="text-xs leading-relaxed text-muted">
+            “New orders” emails you when a customer checks out. “Order shipped”
+            emails you when an order ships or is marked delivered. Both go to
+            mvlusciouslather@gmail.com.
+          </p>
           {(
             [
               ["notifyNewOrder", "New orders"],

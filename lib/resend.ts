@@ -222,6 +222,51 @@ export async function sendAdminNewOrderAlert(
   });
 }
 
+function escapeEmailText(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export async function sendAdminOrderStatusAlert(data: {
+  recipients: string[];
+  orderNumber: string;
+  status: "SHIPPED" | "DELIVERED";
+  customerName?: string;
+  customerEmail?: string;
+  trackingNumber?: string;
+  orderUrl: string;
+}) {
+  if (data.recipients.length === 0) {
+    return { ok: false as const, error: "No recipients" };
+  }
+
+  const statusLabel = data.status === "SHIPPED" ? "shipped" : "delivered";
+  const customer = [data.customerName, data.customerEmail]
+    .filter(Boolean)
+    .join(" · ");
+  const tracking = data.trackingNumber?.trim();
+  const orderNumber = escapeEmailText(data.orderNumber);
+  const orderUrl = escapeEmailText(data.orderUrl);
+
+  return sendEmail({
+    to: data.recipients,
+    subject: `[Order ${statusLabel}] ${data.orderNumber}`,
+    html: `
+      <div style="font-family: Georgia, serif; color: #1C1C1C; max-width: 560px;">
+        <h1 style="color: #2C4A3E; font-weight: 500;">Order ${statusLabel}</h1>
+        <p><strong>${orderNumber}</strong> was marked ${statusLabel}.</p>
+        ${customer ? `<p>Customer: ${escapeEmailText(customer)}</p>` : ""}
+        ${tracking ? `<p>Tracking: ${escapeEmailText(tracking)}</p>` : ""}
+        <p><a href="${orderUrl}" style="color: #963f1a;">View order →</a></p>
+      </div>
+    `,
+    replyTo: data.customerEmail,
+  });
+}
+
 export async function sendAdminLowStockAlert(data: {
   recipients: string[];
   products: { name: string; stock: number; slug: string }[];
